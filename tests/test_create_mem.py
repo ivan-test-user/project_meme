@@ -1,0 +1,57 @@
+import pytest
+import allure
+from utils.check_create import CheckerCreate as Check
+
+
+TEST_DATA = {
+    "text": "бу, испугался?",
+    "url": "https://i.pinimg.com/600x315/c2/2a/ff/c22aff2537d8902bb855562abbc1ffaa.jpg",
+    "tags": ["cat", "funny", "scary", "animal"],
+    "info": 
+    {"animal": [{"cat_name": "Barsik", "last_name": "Barsikovich"}],
+    "color_pictures": [{"main_color": "blue", "second_color": "grey"}]}
+}
+
+@allure.feature("Create Meme")
+@allure.story("Create a new meme with valid data")
+@pytest.mark.parametrize(
+    "text, url, tags, info",
+    [
+        (
+            TEST_DATA["text"],
+            TEST_DATA["url"],
+            TEST_DATA["tags"],
+            TEST_DATA["info"],
+        )
+    ],
+)
+def test_create_meme(create_meme, text, url, tags, info):
+    response, mem_id = create_meme.create_mem_api(text=text, url=url, tags=tags, info=info)
+    Check().check_create_meme(response, text, url, tags, info)
+
+
+TEST_DADA_NEGATIVE = {
+    "text": "test negative",
+    "url": "invalid.url",
+    "tags": "not_a_list",
+    "info": "not_a_dict"
+}
+
+@allure.feature("Create Meme")
+@allure.story("Create a new meme with invalid data")
+@pytest.mark.parametrize(
+    "text, url, tags, info",
+    [
+        (
+            TEST_DADA_NEGATIVE["text"],
+            TEST_DADA_NEGATIVE["url"],
+            TEST_DADA_NEGATIVE["tags"],
+            TEST_DADA_NEGATIVE["info"],
+        )
+    ],
+)
+def test_create_meme_negative(create_meme, text, url, tags, info):
+    response, mem_id = create_meme.create_mem_api(
+        text=text, url=url, tags=tags, info=info
+    )
+    Check().check_create_meme_negative(response)
