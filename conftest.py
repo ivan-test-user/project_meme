@@ -20,6 +20,12 @@ def create_meme(token):
 
 
 @pytest.fixture(scope="function")
+def create_meme_invalid_token():
+    api = CreateMemeApi(token="invalid_token")
+    return api
+
+
+@pytest.fixture(scope="function")
 def new_meme(token, create_meme, delete_meme):
     response, mem_id = create_meme.create_mem_api()
 
@@ -35,8 +41,20 @@ def delete_meme(token):
 
 
 @pytest.fixture(scope="function")
+def delete_meme_invalid_token():
+    api = DeleteMemeApi(token="invalid_token")
+    return api
+
+
+@pytest.fixture(scope="function")
 def put_meme(token):
     api = PutMemeApi(token=token)
+    return api
+
+
+@pytest.fixture(scope="function")
+def put_meme_invalid_token():
+    api = PutMemeApi(token="invalid_token")
     return api
 
 
@@ -47,6 +65,18 @@ def get_all_mems(token):
 
 
 @pytest.fixture(scope="function")
+def get_all_mems_invalid_token():
+    api = GetAllMemesApi(token="invalid_token")
+    return api
+
+
+@pytest.fixture(scope="function")
 def get_mem_by_id(token):
     api = GetMemByIdApi(token=token)
+    return api
+
+
+@pytest.fixture(scope="function")
+def get_mem_by_id_invalid_token():
+    api = GetMemByIdApi(token="invalid_token")
     return api

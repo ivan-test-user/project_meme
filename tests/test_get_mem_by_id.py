@@ -1,4 +1,5 @@
-from utils.check_get_mem_by_id import CheckMemById as Check
+from urllib3 import response
+from utils.checker import Checker
 import random
 import allure
 
@@ -7,7 +8,8 @@ import allure
 @allure.story("Retrieve a meme by its unique ID")
 def test_get_mem_by_id(new_meme, get_mem_by_id):
     response = get_mem_by_id.get_mem_by_id_api(mem_id=new_meme)
-    Check().check_get_mem_by_id(response, mem_id=new_meme)
+    Checker().check_status(response, 200)
+    Checker().check_json_fields(response, {"id": new_meme})
 
 
 @allure.feature("Get Meme by ID")
@@ -15,7 +17,7 @@ def test_get_mem_by_id(new_meme, get_mem_by_id):
 def test_negative_get_mem_by_id_first(get_mem_by_id):
     invalid_id = random.randint(9999, 10000)
     response = get_mem_by_id.get_mem_by_id_api(mem_id=invalid_id)
-    Check().check_get_mem_by_invalid_id(response)
+    Checker().check_status(response, 404)
 
 
 @allure.feature("Get Meme by ID")
@@ -23,5 +25,12 @@ def test_negative_get_mem_by_id_first(get_mem_by_id):
 def test_negative_get_mem_by_str_id(get_mem_by_id):
     invalid_id = "string_id"
     response = get_mem_by_id.get_mem_by_id_api(mem_id=invalid_id)
-    Check().check_get_mem_by_invalid_id(response)
-    
+    Checker().check_status(response, 404)
+
+
+@allure.feature("Get Meme by ID")
+@allure.story("Try to get all mems with invalid token")
+def test_get_all_mems_by_invalid_token(get_mem_by_id_invalid_token):
+    random_id = random.randint(1, 1000)
+    response = get_mem_by_id_invalid_token.get_mem_by_id_api(mem_id=random_id)
+    Checker().check_status(response, 401)

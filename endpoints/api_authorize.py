@@ -19,12 +19,4 @@ class AuthorizeApi(MainApi):
         response = requests.get(
             f"{MainApi.BASE_URL}/authorize/{token}", headers={"Authorization": token}
         )
-
-        assert response.status_code == 200, (
-            f"Authorization failed with status code {response.status_code}"
-        )
-        assert response.text == f"Token is alive. Username is {name}", (
-            f"Expected response 'Token is alive. Username is {name}', but got '{response.text}'"
-        )
-
-
+        return response
