@@ -1,4 +1,5 @@
-from utils.check_put_mem import CheckPutMem as Check
+from urllib3 import response
+from utils.checker import Checker
 import pytest
 import allure
 
@@ -31,9 +32,21 @@ def test_put_mem(new_meme, put_meme, text, url, tags, info):
     response = put_meme.put_mem_api(
         mem_id=new_meme, text=text, url=url, tags=tags, info=info
     )
-    Check().check_put_meme(
-        response, mem_id=new_meme, text=text, url=url, tags=tags, info=info
-    )
+    Checker().check_status(response, 200)
+    expected_fields = {
+        "id": new_meme,
+        "text": text,
+        "url": url,
+        "tags": tags,
+        "info": info
+    }
+    Checker().check_json_fields(response, expected_fields)
+    Checker().check_json_fields(response, {"id": new_meme})
+    Checker().check_json_fields(response, {"text": text})
+    Checker().check_json_fields(response, {"url": url})
+    Checker().check_json_fields(response, {"tags": tags})
+    Checker().check_json_fields(response, {"info": info})
+
 
 
 TEST_DATA_NEGATIVE = {
@@ -61,4 +74,22 @@ def test_put_mem_negative(new_meme, put_meme, text, url, tags, info):
     response = put_meme.put_mem_api(
         mem_id=new_meme, text=text, url=url, tags=tags, info=info
     )
-    Check().check_put_meme_negative(response)
+    Checker().check_status(response, 400)
+
+
+@allure.feature("Update Meme")
+@allure.story("Update not existing meme")
+def test_put_not_existing_mem(put_meme):
+    response = put_meme.put_mem_api(
+        mem_id=9999, text="test", url="https://example.com", tags=["test"], info={"test": "test"}
+    )
+    Checker().check_status(response, 404)
+
+
+@allure.feature("Update Meme")
+@allure.story("Try to update with invalid token")
+def test_put_by_invalid_token(put_meme_invalid_token):
+    response = put_meme_invalid_token.put_mem_api(
+        mem_id=9999, text="test", url="https://example.com", tags=["test"], info={"test": "test"}
+    )
+    Checker().check_status(response, 401)

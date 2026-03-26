@@ -1,6 +1,6 @@
 import pytest
 import allure
-from utils.check_create import CheckerCreate as Check
+from utils.checker import Checker
 
 
 TEST_DATA = {
@@ -27,7 +27,14 @@ TEST_DATA = {
 )
 def test_create_meme(create_meme, text, url, tags, info):
     response, mem_id = create_meme.create_mem_api(text=text, url=url, tags=tags, info=info)
-    Check().check_create_meme(response, text, url, tags, info)
+    Checker().check_status(response, 200)
+    Checker().check_json_fields(response, {
+        "id": mem_id,
+        "text": text,
+        "url": url,
+        "tags": tags,
+        "info": info
+    })
 
 
 TEST_DADA_NEGATIVE = {
@@ -54,4 +61,16 @@ def test_create_meme_negative(create_meme, text, url, tags, info):
     response, mem_id = create_meme.create_mem_api(
         text=text, url=url, tags=tags, info=info
     )
-    Check().check_create_meme_negative(response)
+    Checker().check_status(response, 400)
+
+
+@allure.feature("Create Meme")
+@allure.story("Try to create a meme with invalid token")
+def test_create_meme_invalid_token(create_meme_invalid_token):
+    response, mem_id = create_meme_invalid_token.create_mem_api(
+        text="test with invalid token",
+        url="https://example.com/image.jpg",
+        tags=["test"],
+        info={"key": "value"}
+    )
+    Checker().check_status(response, 401)
